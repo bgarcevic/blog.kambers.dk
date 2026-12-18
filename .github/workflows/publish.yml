@@ -65,12 +65,27 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          gh auth setup-git
-          if git ls-remote --exit-code origin refs/heads/site-build > /dev/null; then
-            git fetch --no-tags --depth=1 origin refs/heads/site-build
+          export GIT_TERMINAL_PROMPT=0
+          git config credential.https://github.com.helper '!gh auth git-credential'
+          # Bound each network operation. A temporary outage must not replace a good build.
+          remote_git() {
+            for delay in 0 3 10; do
+              sleep "$delay"
+              timeout -k 5s 35s git "$@" && return 0
+              echo "Git transport failed during $1" >&2
+            done
+            return 1
+          }
+          echo "Checking the previous build"
+          refs=$(remote_git ls-remote origin refs/heads/site-build)
+          if [ -n "$refs" ]; then
+            echo "Fetching previous release metadata"
+            remote_git fetch --no-tags --depth=1 origin refs/heads/site-build
             git update-ref HEAD FETCH_HEAD
           fi
           git add -f -A
           git commit -q --allow-empty -m "Build $GITHUB_SHA"
-          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
-          git push origin HEAD:refs/heads/site-build
+          echo "Checking main before release"
+          test "$(remote_git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          echo "Pushing site-build"
+          remote_git push origin HEAD:refs/heads/site-build
