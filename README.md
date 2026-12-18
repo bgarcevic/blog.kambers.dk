@@ -21,3 +21,5 @@ If a build fails, check the Actions log. Fix the issue on main or rerun
 the workflow for the latest commit. To roll back, revert the unwanted
 change on main and push. A successful Actions run confirms publication
 to GitHub. Allow another minute for the server to pick it up.
+
+[View build status and logs](https://github.com/bgarcevic/blog.kambers.dk/actions/workflows/publish.yml)
