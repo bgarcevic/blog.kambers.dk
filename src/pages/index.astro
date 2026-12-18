@@ -1,0 +1,33 @@
+---
+import Page from '../layouts/Page.astro';
+const posts = Object.values(import.meta.glob('./posts/*.md',{eager:true})).sort((a:any,b:any)=>b.frontmatter.date.localeCompare(a.frontmatter.date)) as {url:string,frontmatter:{title:string,date:string,summary:string}}[];
+---
+<Page>
+<section>
+<div><h1>Notes from<br/>home.</h1><p>Small projects, software and the things I learn by running them myself.</p></div>
+<svg viewBox="0 0 400 280" aria-hidden="true">
+<circle cx="248" cy="110" r="79" fill="#ef6a41"/>
+<path fill="#faf8f1" d="M0 156H400V280H0Z"/>
+<g fill="none" stroke="#204c63" stroke-width="2">
+{Array.from({length:18},(_,i)=><path d={`M${8+i*5} ${156+i*6} q45 ${-10+i%4*4} 98 0 t98 0t98 0l${88-i*5} 0`}/>)}
+<path d="M56 77q11-3 17 6q6-10 18-9M103 54q8-2 14 5q6-8 15-6"/>
+</g>
+<path fill="#123548" d="M0 183L53 154L98 150L106 94H122L130 151L165 157L213 179L159 172L100 180L47 174ZM101 94V89H127V94ZM104 86V74L114 66L124 74V86Z"/>
+<path fill="#faf8f1" d="M109 77H119V85H109ZM107 107H121L123 123H105Z"/>
+</svg>
+</section>
+<div class="label rule">Latest writing</div>
+{posts.map(({url,frontmatter:p})=><a class="entry" href={url}>
+<time datetime={p.date}>{new Date(p.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}</time>
+<div><h2>{p.title}</h2><p>{p.summary}</p></div><span aria-hidden="true">↗</span></a>)}
+</Page>
+<style>
+section{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4%;margin:55px 0}
+p{margin:0;color:#465c66;max-width:36ch}
+.rule{border-bottom:1px solid #bdc5bd;padding-bottom:14px}
+.entry{display:grid;grid-template-columns:155px 1fr auto;gap:14px;padding-top:16px}
+.entry p{max-width:54ch}
+time{font:14px/2 monospace}
+span{font-size:26px}
+@media(max-width:660px){section{grid-template-columns:1fr;margin:40px 0}svg{width:85%;margin:auto}.entry{grid-template-columns:1fr auto}time{grid-column:1/-1}h1{font-size:56px}}
+</style>

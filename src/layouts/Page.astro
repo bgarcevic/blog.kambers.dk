@@ -1,0 +1,39 @@
+---
+const { frontmatter: post } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{post ? post.title + ' · Kambers' : 'Kambers · A personal blog'}</title>
+<meta name="description" content={post?.summary ?? 'A personal blog about small projects, software and self-hosting.'}/>
+<link rel="icon" href="/sun.svg"/>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/sun.svg" width="32" height="32" alt=""/>Kambers</a>
+<nav><a href="/">Writing</a><a href="https://github.com/bgarcevic/blog.kambers.dk">Source ↗</a></nav></header>
+<main>
+{post ? <article><a href="/">← All writing</a><p class="label">{post.date}</p><h1>{post.title}</h1><slot/></article> : <slot/>}
+</main>
+<footer>Kambers <span>Built with Astro · Hosted at home</span></footer>
+</body></html>
+<style is:global>
+*{box-sizing:border-box}
+body{margin:auto;width:min(90%,920px);background:#faf8f1;color:#122f43;font:17px/1.6 system-ui,sans-serif}
+header,footer,nav,.brand{display:flex;align-items:center;justify-content:space-between}
+header{padding:26px 0;border-bottom:1px solid #bdc5bd}
+nav{gap:clamp(12px,4vw,36px);font-size:15px}
+.brand{font:bold 26px Georgia,serif;gap:9px;letter-spacing:-1px}
+a{color:inherit;text-decoration:none}
+a:hover,a:focus-visible{color:#aa3c1e;text-decoration:underline;text-underline-offset:5px}
+h1,h2{font:normal clamp(40px,7vw,74px)/1.07 Georgia,serif;letter-spacing:-.045em;margin:0 0 18px}
+h2{font-size:clamp(30px,5vw,43px)}
+.label,footer{font:13px/1.5 ui-monospace,monospace;color:#475f6d}
+.label{text-transform:uppercase;letter-spacing:.09em;margin:42px 0 16px}
+article{max-width:680px;margin:55px auto;font:21px/1.65 Georgia,serif}
+article a{font:16px system-ui}
+article h1{font-size:clamp(40px,6vw,60px);margin-bottom:36px}
+footer{border-top:1px solid #bdc5bd;margin:72px 0 28px;padding-top:22px;gap:10px;flex-wrap:wrap}
+@media(max-width:480px){nav{font-size:14px}.brand{font-size:22px}.brand img{width:24px}}
+</style>
